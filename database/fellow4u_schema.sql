@@ -1,0 +1,99 @@
+USE Fellow4U;
+GO
+
+IF OBJECT_ID('dbo.Notifications', 'U') IS NOT NULL DROP TABLE dbo.Notifications;
+IF OBJECT_ID('dbo.FeaturedTours', 'U') IS NOT NULL DROP TABLE dbo.FeaturedTours;
+IF OBJECT_ID('dbo.Journeys', 'U') IS NOT NULL DROP TABLE dbo.Journeys;
+IF OBJECT_ID('dbo.TourGuides', 'U') IS NOT NULL DROP TABLE dbo.TourGuides;
+IF OBJECT_ID('dbo.Accounts', 'U') IS NOT NULL DROP TABLE dbo.Accounts;
+GO
+
+CREATE TABLE dbo.Accounts (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    FirstName NVARCHAR(100) NOT NULL,
+    LastName NVARCHAR(100) NULL,
+    FullName NVARCHAR(200) NOT NULL,
+    Email NVARCHAR(200) NOT NULL UNIQUE,
+    Phone NVARCHAR(50) NULL,
+    [Password] NVARCHAR(255) NULL,
+    [Role] NVARCHAR(50) NOT NULL,
+    Gender NVARCHAR(20) NULL,
+    DateOfBirth DATE NULL,
+    Country NVARCHAR(100) NULL,
+    City NVARCHAR(100) NULL,
+    [Address] NVARCHAR(255) NULL,
+    Bio NVARCHAR(1000) NULL,
+    AvatarPath NVARCHAR(255) NULL,
+    NotificationsEnabled BIT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    UpdatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+);
+GO
+
+CREATE TABLE dbo.TourGuides (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    AccountId INT NOT NULL,
+    DisplayName NVARCHAR(200) NOT NULL,
+    City NVARCHAR(100) NULL,
+    Country NVARCHAR(100) NULL,
+    Reviews INT NOT NULL DEFAULT 0,
+    Rating DECIMAL(3,1) NOT NULL DEFAULT 0,
+    ImagePath NVARCHAR(255) NULL,
+    IsFeatured BIT NOT NULL DEFAULT 0,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    UpdatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT FK_TourGuides_Accounts FOREIGN KEY (AccountId) REFERENCES dbo.Accounts(Id)
+);
+GO
+
+CREATE TABLE dbo.Journeys (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    AccountId INT NULL,
+    Title NVARCHAR(200) NOT NULL,
+    Subtitle NVARCHAR(200) NULL,
+    Price DECIMAL(18,2) NOT NULL DEFAULT 0,
+    [Status] NVARCHAR(50) NULL,
+    StartDate DATE NULL,
+    EndDate DATE NULL,
+    Stops INT NULL,
+    DaysLabel NVARCHAR(50) NULL,
+    ImagePath NVARCHAR(255) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    UpdatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT FK_Journeys_Accounts FOREIGN KEY (AccountId) REFERENCES dbo.Accounts(Id)
+);
+GO
+
+CREATE TABLE dbo.FeaturedTours (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(200) NOT NULL,
+    [DateLabel] NVARCHAR(50) NULL,
+    DaysLabel NVARCHAR(50) NULL,
+    Price DECIMAL(18,2) NOT NULL DEFAULT 0,
+    Likes INT NOT NULL DEFAULT 0,
+    ImagePath NVARCHAR(255) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    UpdatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+);
+GO
+
+CREATE TABLE dbo.Notifications (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    AccountId INT NULL,
+    Title NVARCHAR(500) NOT NULL,
+    [DateLabel] NVARCHAR(50) NULL,
+    Type NVARCHAR(50) NOT NULL,
+    BadgeColor NVARCHAR(20) NULL,
+    BadgeIcon NVARCHAR(50) NULL,
+    AvatarPath NVARCHAR(255) NULL,
+    IsUnread BIT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    UpdatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT FK_Notifications_Accounts FOREIGN KEY (AccountId) REFERENCES dbo.Accounts(Id)
+);
+GO
+
+CREATE INDEX IX_TourGuides_AccountId ON dbo.TourGuides(AccountId);
+CREATE INDEX IX_Journeys_AccountId ON dbo.Journeys(AccountId);
+CREATE INDEX IX_Notifications_AccountId ON dbo.Notifications(AccountId);
+GO
